@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft World — O Melhor Site do Gabriel!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green:   #5aac27;
+      --dark-green: #3d7a1a;
+      --dirt:    #8b5e3c;
+      --stone:   #888;
+      --sky:     #87ceeb;
+      --night:   #0a0a1a;
+      --gold:    #ffd700;
+      --creeper: #4caf50;
+      --wood:    #6b4423;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Press Start 2P', monospace;
+      background: var(--night);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ===== SPLASH / INTRO SCREEN ===== */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; }
+
+    /* Blocos caindo no splash */
+    .falling-blocks {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .block {
+      position: absolute;
+      top: -80px;
+      width: 48px;
+      height: 48px;
+      image-rendering: pixelated;
+      animation: fall linear infinite;
+    }
+
+    /* Grass block via CSS */
+    .block-grass {
+      background:
+        linear-gradient(#5aac27 33%, #8b5e3c 33%);
+      border: 3px solid #222;
+      box-shadow: inset -6px -6px 0 rgba(0,0,0,.3), inset 6px 6px 0 rgba(255,255,255,.1);
+    }
+    .block-dirt {
+      background: #8b5e3c;
+      border: 3px solid #222;
+      box-shadow: inset -6px -6px 0 rgba(0,0,0,.3);
+    }
+    .block-stone {
+      background: #888;
+      border: 3px solid #222;
+      box-shadow: inset -6px -6px 0 rgba(0,0,0,.3);
+    }
+    .block-wood {
+      background: repeating-linear-gradient(
+        0deg, #6b4423 0px, #6b4423 8px, #7a5030 8px, #7a5030 16px
+      );
+      border: 3px solid #222;
+    }
+    .block-gold {
+      background: #ffd700;
+      border: 3px solid #222;
+      box-shadow: inset -6px -6px 0 rgba(0,0,0,.3), inset 6px 6px 0 rgba(255,255,255,.2);
+    }
+    .block-diamond {
+      background: #4dd0e1;
+      border: 3px solid #222;
+      box-shadow: inset -6px -6px 0 rgba(0,0,0,.3), inset 6px 6px 0 rgba(255,255,255,.3);
+    }
+    .block-tnt {
+      background: repeating-linear-gradient(
+        45deg, #c0392b 0px, #c0392b 8px, #222 8px, #222 16px
+      );
+      border: 3px solid #222;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Logo no splash */
+    .splash-logo {
+      font-size: clamp(1.5rem, 5vw, 3rem);
+      color: #5aac27;
+      text-shadow:
+        4px 4px 0 #000,
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000;
+      letter-spacing: 4px;
+      animation: logoZoom 1s ease-out forwards, logoPulse 2s 1s ease-in-out infinite alternate;
+      z-index: 1;
+      text-align: center;
+      padding: 0 1rem;
+    }
+    @keyframes logoZoom {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+    @keyframes logoPulse {
+      from { text-shadow: 4px 4px 0 #000, 0 0 10px #5aac27; }
+      to   { text-shadow: 4px 4px 0 #000, 0 0 40px #5aac27, 0 0 80px #3d7a1a; }
+    }
+
+    .splash-sub {
+      margin-top: 1.5rem;
+      font-size: clamp(0.4rem, 1.5vw, 0.7rem);
+      color: #aaa;
+      animation: fadeIn 1.5s 0.8s ease forwards;
+      opacity: 0;
+      z-index: 1;
+      text-align: center;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .enter-btn {
+      margin-top: 2.5rem;
+      padding: 1rem 2rem;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.5rem, 1.5vw, 0.8rem);
+      background: var(--green);
+      color: #fff;
+      border: 4px solid #000;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #000;
+      animation: fadeIn 2s 1.2s ease forwards, btnBlink 1s 2.5s ease-in-out infinite alternate;
+      opacity: 0;
+      z-index: 1;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .enter-btn:hover { background: var(--dark-green); transform: scale(1.05); }
+    .enter-btn:active { transform: scale(0.97) translate(2px,2px); box-shadow: 2px 2px 0 #000; }
+    @keyframes btnBlink {
+      from { box-shadow: 4px 4px 0 #000; }
+      to   { box-shadow: 4px 4px 0 #000, 0 0 20px var(--green); }
+    }
+
+    /* Creeper SVG no splash */
+    .creeper-splash {
+      width: clamp(80px, 15vw, 140px);
+      margin-bottom: 1.5rem;
+      animation: creepIn 1s 0.3s ease-out both;
+      z-index: 1;
+    }
+    @keyframes creepIn {
+      from { transform: translateY(-60px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    #main { display: none; }
+    #main.show { display: block; animation: fadeIn 0.8s ease; }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(0,0,0,0.92);
+      border-bottom: 4px solid var(--green);
+      padding: 0.8rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .nav-logo {
+      font-size: clamp(0.5rem, 2vw, 0.9rem);
+      color: var(--green);
+      text-shadow: 2px 2px 0 #000;
+    }
+    .nav-links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: #ccc;
+      text-decoration: none;
+      font-size: clamp(0.35rem, 1vw, 0.6rem);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--green); }
+
+    /* ===== HERO ===== */
+    #hero {
+      min-height: 100vh;
+      background:
+        linear-gradient(to bottom, #87ceeb 0%, #b0e0ff 40%, #5aac27 40%, #5aac27 44%, #8b5e3c 44%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    /* Sol animado */
+    .sun {
+      position: absolute;
+      top: 8%;
+      right: 12%;
+      width: 80px;
+      height: 80px;
+      background: #ffd700;
+      border: 4px solid #e6a800;
+      box-shadow: 0 0 40px #ffd700, 0 0 80px rgba(255,215,0,.4);
+      animation: sunRotate 20s linear infinite;
+    }
+    @keyframes sunRotate { to { transform: rotate(360deg); } }
+
+    /* Nuvens pixeladas */
+    .cloud {
+      position: absolute;
+      background: #fff;
+      border: 3px solid #ddd;
+      animation: cloudMove linear infinite;
+      opacity: 0.9;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border: 3px solid #ddd;
+    }
+    .cloud-1 { width:80px; height:30px; top:12%; left:-120px; animation-duration:25s; }
+    .cloud-1::before { width:50px; height:25px; top:-18px; left:10px; }
+    .cloud-1::after  { width:40px; height:20px; top:-12px; left:35px; }
+    .cloud-2 { width:100px; height:35px; top:20%; left:-150px; animation-duration:35s; animation-delay:-10s; }
+    .cloud-2::before { width:60px; height:30px; top:-20px; left:15px; }
+    .cloud-2::after  { width:45px; height:22px; top:-14px; left:45px; }
+    .cloud-3 { width:70px; height:28px; top:8%; left:-100px; animation-duration:40s; animation-delay:-20s; }
+    .cloud-3::before { width:45px; height:22px; top:-16px; left:8px; }
+    .cloud-3::after  { width:35px; height:18px; top:-10px; left:30px; }
+    @keyframes cloudMove { from { left: -200px; } to { left: 110%; } }
+
+    /* Árvore pixelada */
+    .tree {
+      position: absolute;
+      bottom: 12%;
+    }
+    .tree-trunk {
+      width: 24px; height: 48px;
+      background: var(--wood);
+      border: 3px solid #000;
+      margin: 0 auto;
+    }
+    .tree-leaves {
+      width: 72px; height: 72px;
+      background: var(--dark-green);
+      border: 3px solid #000;
+      margin-left: -24px;
+      margin-top: -12px;
+      box-shadow: inset -8px -8px 0 rgba(0,0,0,.2);
+    }
+    .tree-1 { left: 5%; }
+    .tree-2 { right: 5%; }
+    .tree-3 { left: 18%; }
+
+    .hero-title {
+      font-size: clamp(1.2rem, 5vw, 3.5rem);
+      color: #fff;
+      text-shadow:
+        5px 5px 0 #000,
+        -2px -2px 0 #000,
+        2px -2px 0 #000,
+        -2px 2px 0 #000;
+      text-align: center;
+      z-index: 1;
+      animation: heroTitleAnim 1s ease-out;
+      line-height: 1.4;
+    }
+    @keyframes heroTitleAnim {
+      from { transform: translateY(-40px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+    .hero-sub {
+      font-size: clamp(0.4rem, 1.5vw, 0.75rem);
+      color: #ffe;
+      margin-top: 1.2rem;
+      text-shadow: 2px 2px 0 #000;
+      z-index: 1;
+      text-align: center;
+      animation: fadeIn 1.5s 0.5s ease both;
+    }
+    .hero-btn {
+      margin-top: 2rem;
+      padding: 1rem 2.5rem;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(0.45rem, 1.2vw, 0.7rem);
+      background: var(--green);
+      color: #fff;
+      border: 4px solid #000;
+      cursor: pointer;
+      box-shadow: 5px 5px 0 #000;
+      text-decoration: none;
+      z-index: 1;
+      animation: fadeIn 2s 0.8s ease both;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .hero-btn:hover { background: var(--dark-green); transform: scale(1.05); }
+
+    /* Chão de blocos no hero */
+    .ground-blocks {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      height: 48px;
+      overflow: hidden;
+    }
+    .ground-block {
+      flex: 0 0 48px;
+      height: 48px;
+      border: 2px solid rgba(0,0,0,.5);
+    }
+    .gb-grass { background: linear-gradient(#5aac27 35%, #8b5e3c 35%); }
+    .gb-dirt  { background: #8b5e3c; }
+    .gb-stone { background: #888; }
+
+    /* ===== SECTIONS COMMON ===== */
+    section {
+      padding: 5rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-title {
+      font-size: clamp(0.8rem, 3vw, 1.6rem);
+      color: var(--green);
+      text-shadow: 3px 3px 0 #000;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      position: relative;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 6px;
+      background: var(--green);
+      margin: 0.8rem auto 0;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    /* ===== ABOUT SECTION ===== */
+    #sobre {
+      background: linear-gradient(135deg, #0d1b2a, #1a2a1a);
+      max-width: 100%;
+      padding: 5rem 2rem;
+    }
+    #sobre .inner { max-width: 1100px; margin: 0 auto; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+    @media (max-width: 700px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-text p {
+      font-size: clamp(0.4rem, 1.2vw, 0.65rem);
+      line-height: 2.2;
+      color: #ccc;
+      margin-bottom: 1rem;
+    }
+    .about-text p span { color: var(--green); }
+
+    /* Steve CSS Art */
+    .steve-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .steve {
+      width: 80px;
+      animation: steveBob 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes steveBob {
+      from { transform: translateY(0); }
+      to   { transform: translateY(-12px); }
+    }
+
+    /* ===== MOBS SECTION ===== */
+    #mobs { background: #0a0a1a; max-width: 100%; padding: 5rem 2rem; }
+    #mobs .inner { max-width: 1100px; margin: 0 auto; }
+    .mobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 2rem;
+    }
+    .mob-card {
+      background: #111;
+      border: 4px solid #333;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: default;
+    }
+    .mob-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      border-color: var(--green);
+    }
+    .mob-face {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem;
+      image-rendering: pixelated;
+    }
+    .mob-name {
+      font-size: clamp(0.4rem, 1.2vw, 0.6rem);
+      color: var(--green);
+      margin-bottom: 0.5rem;
+    }
+    .mob-desc {
+      font-size: clamp(0.3rem, 0.9vw, 0.45rem);
+      color: #888;
+      line-height: 1.8;
+    }
+
+    /* Creeper face */
+    .creeper-face {
+      background: #4caf50;
+      position: relative;
+    }
+    .creeper-face::before {
+      content: '';
+      position: absolute;
+      top: 20px; left: 10px;
+      width: 12px; height: 12px;
+      background: #000;
+      box-shadow: 30px 0 0 #000, 10px 12px 0 #000, 20px 12px 0 #000, 10px 24px 0 #000, 20px 24px 0 #000, 0px 24px 0 #000, 30px 24px 0 #000;
+    }
+
+    /* Zombie face */
+    .zombie-face {
+      background: #5d8a5e;
+      position: relative;
+    }
+    .zombie-face::before {
+      content: '';
+      position: absolute;
+      top: 18px; left: 12px;
+      width: 10px; height: 10px;
+      background: #000;
+      box-shadow: 28px 0 0 #000, 8px 14px 0 #000, 18px 14px 0 #000, 28px 14px 0 #000, 6px 26px 0 #000, 14px 26px 0 #000, 22px 26px 0 #000, 30px 26px 0 #000;
+    }
+
+    /* Skeleton face */
+    .skeleton-face {
+      background: #e8e8e8;
+      position: relative;
+    }
+    .skeleton-face::before {
+      content: '';
+      position: absolute;
+      top: 16px; left: 10px;
+      width: 12px; height: 12px;
+      background: #333;
+      box-shadow: 30px 0 0 #333, 10px 16px 0 #333, 20px 16px 0 #333, 30px 16px 0 #333, 6px 28px 0 #333, 14px 28px 0 #333, 22px 28px 0 #333;
+    }
+
+    /* Spider face */
+    .spider-face {
+      background: #3a1a1a;
+      position: relative;
+    }
+    .spider-face::before {
+      content: '';
+      position: absolute;
+      top: 18px; left: 6px;
+      width: 14px; height: 14px;
+      background: #c0392b;
+      box-shadow: 28px 0 0 #c0392b, 6px 16px 0 #555, 14px 16px 0 #555, 22px 16px 0 #555, 30px 16px 0 #555;
+    }
+
+    /* ===== BIOMES SECTION ===== */
+    #biomas { background: #0d1b2a; max-width: 100%; padding: 5rem 2rem; }
+    #biomas .inner { max-width: 1100px; margin: 0 auto; }
+    .biomes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .biome-card {
+      height: 160px;
+      border: 4px solid #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 1rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: default;
+    }
+    .biome-card:hover { transform: scale(1.04); border-color: var(--gold); }
+    .biome-name {
+      font-size: clamp(0.35rem, 1vw, 0.55rem);
+      color: #fff;
+      text-shadow: 2px 2px 0 #000;
+      z-index: 1;
+      text-align: center;
+    }
+    .biome-floresta { background: linear-gradient(to bottom, #87ceeb 40%, #2e7d32 40%, #2e7d32 60%, #5d4037 60%); }
+    .biome-deserto  { background: linear-gradient(to bottom, #fdd835 40%, #f9a825 40%, #f9a825 60%, #e65100 60%); }
+    .biome-neve     { background: linear-gradient(to bottom, #b3e5fc 40%, #e0f7fa 40%, #e0f7fa 60%, #90a4ae 60%); }
+    .biome-oceano   { background: linear-gradient(to bottom, #1565c0 0%, #0288d1 50%, #01579b 50%); }
+    .biome-nether   { background: linear-gradient(to bottom, #b71c1c 0%, #e53935 50%, #4a0000 50%); }
+    .biome-end      { background: linear-gradient(to bottom, #1a0033 0%, #4a148c 50%, #1a0033 50%); }
+
+    /* ===== CRAFTING SECTION ===== */
+    #crafting { background: #0a0a1a; max-width: 100%; padding: 5rem 2rem; }
+    #crafting .inner { max-width: 1100px; margin: 0 auto; }
+    .crafting-table {
+      background: #5d4037;
+      border: 6px solid #3e2723;
+      padding: 2rem;
+      max-width: 500px;
+      margin: 0 auto;
+      box-shadow: 8px 8px 0 #000;
+    }
+    .crafting-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .craft-slot {
+      width: 64px; height: 64px;
+      background: #8d6e63;
+      border: 3px solid #4e342e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .craft-slot:hover { background: #a1887f; }
+    .craft-result {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .craft-arrow {
+      font-size: clamp(0.5rem, 2vw, 1rem);
+      color: var(--gold);
+    }
+    .craft-output {
+      width: 80px; height: 80px;
+      background: #8d6e63;
+      border: 4px solid #4e342e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 4px 4px 0 #000;
+    }
+    .crafting-label {
+      font-size: clamp(0.35rem, 1vw, 0.55rem);
+      color: #ccc;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    /* ===== TIPS SECTION ===== */
+    #dicas { background: #0d1b2a; max-width: 100%; padding: 5rem 2rem; }
+    #dicas .inner { max-width: 1100px; margin: 0 auto; }
+    .tips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: #111;
+      border-left: 6px solid var(--green);
+      padding: 1rem 1.5rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .tip-item:hover { background: #1a1a1a; border-color: var(--gold); }
+    .tip-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .tip-text {
+      font-size: clamp(0.35rem, 1vw, 0.55rem);
+      color: #ccc;
+      line-height: 2;
+    }
+    .tip-text strong { color: var(--green); }
+
+    /* ===== GALLERY SECTION ===== */
+    #galeria { background: #0a0a1a; max-width: 100%; padding: 5rem 2rem; }
+    #galeria .inner { max-width: 1100px; margin: 0 auto; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .gallery-item {
+      height: 160px;
+      border: 4px solid #333;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .gallery-item:hover { transform: scale(1.04); border-color: var(--green); }
+    .gallery-scene {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .gs-day    { background: linear-gradient(to bottom, #87ceeb 50%, #5aac27 50%); }
+    .gs-night  { background: linear-gradient(to bottom, #0a0a2a 50%, #333 50%); }
+    .gs-cave   { background: #111; }
+    .gs-nether { background: linear-gradient(to bottom, #b71c1c 50%, #4a0000 50%); }
+    .gs-end    { background: linear-gradient(to bottom, #1a0033 50%, #2a0050 50%); }
+    .gs-ocean  { background: linear-gradient(to bottom, #1565c0 30%, #0d47a1 30%); }
+    .gallery-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      font-size: clamp(0.3rem, 0.8vw, 0.45rem);
+      padding: 0.4rem;
+      text-align: center;
+      transform: translateY(100%);
+      transition: transform 0.2s;
+    }
+    .gallery-item:hover .gallery-caption { transform: translateY(0); }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #000;
+      border-top: 4px solid var(--green);
+      padding: 2rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-size: clamp(0.6rem, 2vw, 1rem);
+      color: var(--green);
+      text-shadow: 2px 2px 0 #000;
+      margin-bottom: 1rem;
+    }
+    .footer-text {
+      font-size: clamp(0.3rem, 0.8vw, 0.45rem);
+      color: #555;
+      line-height: 2;
+    }
+    .footer-text span { color: var(--green); }
+
+    /* ===== FLOATING PARTICLES ===== */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      font-size: 1.2rem;
+      animation: particleFly 3s ease-out forwards;
+    }
+    @keyframes particleFly {
+      0%   { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-120px) scale(0.3); }
+    }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px;
+      background: var(--green);
+      z-index: 9998;
+      transition: width 0.1s;
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* ===== BACK TO TOP ===== */
+    #back-top {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      background: var(--green);
+      color: #fff;
+      border: 3px solid #000;
+      padding: 0.6rem 0.8rem;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.6rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+      display: none;
+      z-index: 200;
+      transition: background 0.2s;
+    }
+    #back-top:hover { background: var(--dark-green); }
+    #back-top.show { display: block; }
+
+    /* ===== CURSOR PERSONALIZADO ===== */
+    body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='0' y='0' width='12' height='12' fill='%235aac27'/%3E%3Crect x='12' y='12' width='12' height='12' fill='%235aac27'/%3E%3Crect x='12' y='0' width='12' height='12' fill='%238b5e3c'/%3E%3Crect x='0' y='12' width='12' height='12' fill='%238b5e3c'/%3E%3C/svg%3E") 0 0, auto; }
+  </style>
+</head>
+<body>
+
+<!-- ===== BARRA DE PROGRESSO ===== -->
+<div id="progress-bar"></div>
+
+<!-- ===== SPLASH SCREEN ===== -->
+<div id="splash">
+  <div class="falling-blocks" id="falling-blocks"></div>
+
+  <!-- Creeper SVG -->
+  <svg class="creeper-splash" viewBox="0 0 64 80" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated">
+    <!-- Cabeça -->
+    <rect x="8" y="0" width="48" height="48" fill="#4caf50"/>
+    <rect x="8" y="0" width="48" height="48" fill="none" stroke="#000" stroke-width="2"/>
+    <!-- Olhos -->
+    <rect x="16" y="12" width="12" height="12" fill="#000"/>
+    <rect x="36" y="12" width="12" height="12" fill="#000"/>
+    <!-- Boca -->
+    <rect x="24" y="28" width="8" height="8" fill="#000"/>
+    <rect x="20" y="36" width="8" height="8" fill="#000"/>
+    <rect x="36" y="36" width="8" height="8" fill="#000"/>
+    <rect x="24" y="44" width="16" height="4" fill="#000"/>
+    <!-- Corpo -->
+    <rect x="16" y="50" width="32" height="30" fill="#4caf50"/>
+    <rect x="16" y="50" width="32" height="30" fill="none" stroke="#000" stroke-width="2"/>
+  </svg>
+
+  <div class="splash-logo">⛏ MINECRAFT ⛏</div>
+  <div class="splash-sub">O site mais épico do Gabriel!</div>
+  <button class="enter-btn" onclick="enterSite()">▶ ENTRAR NO MUNDO</button>
+</div>
+
+<!-- ===== CONTEÚDO PRINCIPAL ===== -->
+<div id="main">
+
+  <!-- NAVBAR -->
+  <nav>
+    <span class="nav-logo">⛏ MC WORLD</span>
+    <div class="nav-links">
+      <a href="#hero">Início</a>
+      <a href="#sobre">Sobre</a>
+      <a href="#mobs">Mobs</a>
+      <a href="#biomas">Biomas</a>
+      <a href="#crafting">Crafting</a>
+      <a href="#dicas">Dicas</a>
+      <a href="#galeria">Galeria</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div id="hero">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="tree tree-1"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+    <div class="tree tree-2"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+    <div class="tree tree-3"><div class="tree-leaves"></div><div class="tree-trunk"></div></div>
+    <div class="hero-title">⛏ MINECRAFT WORLD ⛏</div>
+    <div class="hero-sub">Bem-vindo ao melhor site sobre o melhor jogo do mundo!</div>
+    <a href="#sobre" class="hero-btn">EXPLORAR AGORA</a>
+    <div class="ground-blocks" id="ground-blocks"></div>
+  </div>
+
+  <!-- SOBRE -->
+  <div id="sobre">
+    <div class="inner">
+      <div class="section-title reveal">O QUE É MINECRAFT?</div>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p>Minecraft é um jogo de <span>mundo aberto</span> criado por Markus "Notch" Persson e lançado em 2011 pela Mojang. É um dos jogos mais vendidos de todos os tempos!</p>
+          <p>No jogo, você pode <span>construir</span>, <span>explorar</span>, <span>sobreviver</span> e criar mundos incríveis usando blocos. O limite é a sua imaginação!</p>
+          <p>Com mais de <span>238 milhões</span> de cópias vendidas, Minecraft é o jogo mais vendido da história dos videogames.</p>
+        </div>
+        <div class="steve-wrap reveal">
+          <!-- Steve SVG -->
+          <svg class="steve" viewBox="0 0 64 96" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;width:120px;height:auto">
+            <!-- Cabeça -->
+            <rect x="16" y="0" width="32" height="32" fill="#f5cba7"/>
+            <rect x="16" y="0" width="32" height="32" fill="none" stroke="#000" stroke-width="2"/>
+            <!-- Cabelo -->
+            <rect x="16" y="0" width="32" height="10" fill="#5d4037"/>
+            <!-- Olhos -->
+            <rect x="22" y="12" width="6" height="6" fill="#fff"/>
+            <rect x="36" y="12" width="6" height="6" fill="#fff"/>
+            <rect x="24" y="14" width="3" height="3" fill="#1565c0"/>
+            <rect x="38" y="14" width="3" height="3" fill="#1565c0"/>
+            <!-- Nariz/boca -->
+            <rect x="28" y="20" width="8" height="3" fill="#c0392b"/>
+            <!-- Corpo -->
+            <rect x="12" y="34" width="40" height="28" fill="#1565c0"/>
+            <rect x="12" y="34" width="40" height="28" fill="none" stroke="#000" stroke-width="2"/>
+            <!-- Braços -->
+            <rect x="0" y="34" width="10" height="24" fill="#f5cba7"/>
+            <rect x="0" y="34" width="10" height="24" fill="none" stroke="#000" stroke-width="2"/>
+            <rect x="54" y="34" width="10" height="24" fill="#f5cba7"/>
+            <rect x="54" y="34" width="10" height="24" fill="none" stroke="#000" stroke-width="2"/>
+            <!-- Pernas -->
+            <rect x="14" y="64" width="16" height="32" fill="#1565c0"/>
+            <rect x="14" y="64" width="16" height="32" fill="none" stroke="#000" stroke-width="2"/>
+            <rect x="34" y="64" width="16" height="32" fill="#1565c0"/>
+            <rect x="34" y="64" width="16" height="32" fill="none" stroke="#000" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBS -->
+  <div id="mobs">
+    <div class="inner">
+      <div class="section-title reveal">MOBS DO MINECRAFT</div>
+      <div class="mobs-grid">
+        <div class="mob-card reveal">
+          <div class="mob-face creeper-face"></div>
+          <div class="mob-name">CREEPER</div>
+          <div class="mob-desc">O inimigo mais temido! Explode quando chega perto de você. SSSS...</div>
+        </div>
+        <div class="mob-card reveal">
+          <div class="mob-face zombie-face"></div>
+          <div class="mob-name">ZUMBI</div>
+          <div class="mob-desc">Aparece à noite e persegue jogadores. Pega fogo na luz do dia!</div>
+        </div>
+        <div class="mob-card reveal">
+          <div class="mob-face skeleton-face"></div>
+          <div class="mob-name">ESQUELETO</div>
+          <div class="mob-desc">Ataca com arco e flecha de longe. Muito perigoso no início!</div>
+        </div>
+        <div class="mob-card reveal">
+          <div class="mob-face spider-face"></div>
+          <div class="mob-name">ARANHA</div>
+          <div class="mob-desc">Consegue escalar paredes e salta sobre os jogadores. Cuidado!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIOMAS -->
+  <div id="biomas">
+    <div class="inner">
+      <div class="section-title reveal">BIOMAS</div>
+      <div class="biomes-grid">
+        <div class="biome-card biome-floresta reveal"><div class="biome-name">🌲 FLORESTA</div></div>
+        <div class="biome-card biome-deserto reveal"><div class="biome-name">🏜️ DESERTO</div></div>
+        <div class="biome-card biome-neve reveal"><div class="biome-name">❄️ NEVE</div></div>
+        <div class="biome-card biome-oceano reveal"><div class="biome-name">🌊 OCEANO</div></div>
+        <div class="biome-card biome-nether reveal"><div class="biome-name">🔥 NETHER</div></div>
+        <div class="biome-card biome-end reveal"><div class="biome-name">🌌 THE END</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRAFTING -->
+  <div id="crafting">
+    <div class="inner">
+      <div class="section-title reveal">MESA DE CRAFTING</div>
+      <div class="crafting-table reveal">
+        <div class="crafting-grid" id="crafting-grid">
+          <!-- Receita de espada de diamante -->
+          <div class="craft-slot" title="Diamante">💎</div>
+          <div class="craft-slot" title="Vazio"></div>
+          <div class="craft-slot" title="Vazio"></div>
+          <div class="craft-slot" title="Diamante">💎</div>
+          <div class="craft-slot" title="Vazio"></div>
+          <div class="craft-slot" title="Vazio"></div>
+          <div class="craft-slot" title="Madeira">🪵</div>
+          <div class="craft-slot" title="Vazio"></div>
+          <div class="craft-slot" title="Vazio"></div>
+        </div>
+        <div class="craft-result">
+          <span class="craft-arrow">▶▶</span>
+          <div class="craft-output" id="craft-output" title="Espada de Diamante">⚔️</div>
+        </div>
+        <div class="crafting-label">Clique nos slots para mudar a receita!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DICAS -->
+  <div id="dicas">
+    <div class="inner">
+      <div class="section-title reveal">DICAS DE SOBREVIVÊNCIA</div>
+      <div class="tips-list">
+        <div class="tip-item reveal">
+          <span class="tip-icon">🪵</span>
+          <div class="tip-text"><strong>Primeiro passo:</strong> Sempre colete madeira antes de qualquer coisa. Com madeira você faz ferramentas básicas para sobreviver a primeira noite.</div>
+        </div>
+        <div class="tip-item reveal">
+          <span class="tip-icon">🏠</span>
+          <div class="tip-text"><strong>Construa um abrigo:</strong> Antes do anoitecer, construa uma casa simples. Os mobs aparecem à noite e podem te matar facilmente no início!</div>
+        </div>
+        <div class="tip-item reveal">
+          <span class="tip-icon">⛏️</span>
+          <div class="tip-text"><strong>Mine com cuidado:</strong> Nunca mine diretamente para baixo! Você pode cair em lava ou em um buraco fundo. Mine em diagonal.</div>
+        </div>
+        <div class="tip-item reveal">
+          <span class="tip-icon">💎</span>
+          <div class="tip-text"><strong>Encontre diamantes:</strong> Diamantes aparecem entre os níveis Y -58 e Y -64. Use picareta de ferro ou melhor para coletar.</div>
+        </div>
+        <div class="tip-item reveal">
+          <span class="tip-icon">🍖</span>
+          <div class="tip-text"><strong>Mantenha a fome cheia:</strong> Com a barra de fome cheia, sua vida se regenera automaticamente. Coma carne cozida para mais eficiência.</div>
+        </div>
+        <div class="tip-item reveal">
+          <span class="tip-icon">🔥</span>
+          <div class="tip-text"><strong>Cuidado com o Creeper:</strong> Quando ouvir "SSSS", corra! O Creeper explode em segundos. Use escudo ou recue rapidamente.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALERIA -->
+  <div id="galeria">
+    <div class="inner">
+      <div class="section-title reveal">GALERIA DE CENAS</div>
+      <div class="gallery-grid">
+        <div class="gallery-item reveal">
+          <div class="gallery-scene gs-day">🌅</div>
+          <div class="gallery-caption">Dia no Overworld</div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-scene gs-night">🌙</div>
+          <div class="gallery-caption">Noite assustadora</div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-scene gs-cave">⛏️</div>
+          <div class="gallery-caption">Caverna profunda</div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-scene gs-nether">🔥</div>
+          <div class="gallery-caption">O Nether</div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-scene gs-end">🐉</div>
+          <div class="gallery-caption">The End — Ender Dragon</div>
+        </div>
+        <div class="gallery-item reveal">
+          <div class="gallery-scene gs-ocean">🐟</div>
+          <div class="gallery-caption">Oceano profundo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">⛏ MINECRAFT WORLD ⛏</div>
+    <div class="footer-text">
+      Feito com ❤️ por <span>Gabriel</span><br/>
+      Minecraft é uma marca registrada da <span>Mojang / Microsoft</span><br/>
+      Este site é um projeto de fã, sem fins comerciais.
+    </div>
+  </footer>
+
+</div><!-- /#main -->
+
+<!-- BOTÃO VOLTAR AO TOPO -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲ TOP</button>
+
+<script>
+  /* ===== BLOCOS CAINDO NO SPLASH ===== */
+  const blockTypes = ['block-grass','block-dirt','block-stone','block-wood','block-gold','block-diamond','block-tnt'];
+  const container = document.getElementById('falling-blocks');
+
+  function createFallingBlock() {
+    const el = document.createElement('div');
+    el.classList.add('block', blockTypes[Math.floor(Math.random() * blockTypes.length)]);
+    el.style.left = Math.random() * 100 + 'vw';
+    const dur = 3 + Math.random() * 5;
+    const delay = Math.random() * 4;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = delay + 's';
+    el.style.width = el.style.height = (32 + Math.random() * 32) + 'px';
+    container.appendChild(el);
+    setTimeout(() => el.remove(), (dur + delay) * 1000 + 500);
+  }
+
+  // Gera blocos continuamente no splash
+  let blockInterval = setInterval(createFallingBlock, 200);
+  for (let i = 0; i < 20; i++) createFallingBlock();
+
+  /* ===== ENTRAR NO SITE ===== */
+  function enterSite() {
+    clearInterval(blockInterval);
+    const splash = document.getElementById('splash');
+    splash.classList.add('hide');
+    setTimeout(() => {
+      splash.style.display = 'none';
+      const main = document.getElementById('main');
+      main.classList.add('show');
+      buildGroundBlocks();
+      initScrollReveal();
+    }, 800);
+  }
+
+  /* ===== CHÃO DE BLOCOS NO HERO ===== */
+  function buildGroundBlocks() {
+    const gb = document.getElementById('ground-blocks');
+    const types = ['gb-grass','gb-dirt','gb-stone','gb-grass','gb-grass','gb-dirt'];
+    const count = Math.ceil(window.innerWidth / 48) + 2;
+    for (let i = 0; i < count; i++) {
+      const b = document.createElement('div');
+      b.classList.add('ground-block', types[Math.floor(Math.random() * types.length)]);
+      gb.appendChild(b);
+    }
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  function initScrollReveal() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }
+
+  /* ===== BARRA DE PROGRESSO ===== */
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    document.getElementById('progress-bar').style.width = pct + '%';
+
+    // Botão voltar ao topo
+    const btn = document.getElementById('back-top');
+    if (scrollTop > 400) btn.classList.add('show');
+    else btn.classList.remove('show');
+  });
+
+  /* ===== PARTÍCULAS AO CLICAR ===== */
+  const emojis = ['⛏️','💎','🪵','🔥','⭐','💚','🟩','🟫'];
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#splash') || e.target.id === 'back-top') return;
+    const p = document.createElement('div');
+    p.classList.add('particle');
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = e.clientX + 'px';
+    p.style.top  = e.clientY + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 3000);
+  });
+
+  /* ===== CRAFTING INTERATIVO ===== */
+  const recipes = [
+    { slots: ['💎','','','💎','','','🪵','',''], result: '⚔️', name: 'Espada de Diamante' },
+    { slots: ['🪵','🪵','🪵','','🪵','','','🪵',''], result: '🪣', name: 'Balde' },
+    { slots: ['🪨','🪨','🪨','','🪵','','','🪵',''], result: '⛏️', name: 'Picareta de Pedra' },
+    { slots: ['💎','💎','💎','💎','','💎','💎','💎','💎'], result: '🛡️', name: 'Armadura de Diamante' },
+    { slots: ['🪵','🪵','','🪵','🪵','','','',''], result: '🪚', name: 'Crafting Table' },
+  ];
+  let recipeIdx = 0;
+
+  function applyRecipe(idx) {
+    const r = recipes[idx];
+    const slots = document.querySelectorAll('.craft-slot');
+    slots.forEach((s, i) => { s.textContent = r.slots[i]; });
+    document.getElementById('craft-output').textContent = r.result;
+    document.getElementById('craft-output').title = r.name;
+    document.querySelector('.crafting-label').textContent = 'Receita: ' + r.name + ' — Clique para mudar!';
+  }
+
+  document.querySelectorAll('.craft-slot').forEach(s => {
+    s.addEventListener('click', () => {
+      recipeIdx = (recipeIdx + 1) % recipes.length;
+      applyRecipe(recipeIdx);
+    });
+  });
+  document.getElementById('craft-output').addEventListener('click', () => {
+    recipeIdx = (recipeIdx + 1) % recipes.length;
+    applyRecipe(recipeIdx);
+  });
+
+  /* ===== AUTO-ENTER se URL tiver #skip ===== */
+  if (window.location.hash === '#skip') enterSite();
+</script>
+</body>
+</html>
